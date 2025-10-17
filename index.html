@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gang Crime Suppression (OPS)</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <meta name="theme-color" content="#7ec8e3">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img id="logoImg" alt="Logo" />
+    <h1>Gang Crime Suppression (OPS)</h1>
+  </div>
+  <div class="header-actions">
+    <button id="themeBtn" class="secondary">Theme</button>
+    <button id="settingsBtn" class="secondary">Settings</button>
+    <button id="installBtn" class="secondary">Install</button>
+  </div>
+</header>
+
+<main>
+  <section class="card alert" id="alertsCard" style="display:none">
+    <h2>Alerts & Notes</h2>
+    <ul id="alertsList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Shift Controls</h2>
+    <div class="row">
+      <label>Squad:</label>
+      <select id="squadSelect"></select>
+      <button id="manageSquadsBtn" class="secondary">Manage Squads</button>
+    </div>
+    <div class="row">
+      <label>OPS Officer on Duty:</label>
+      <select id="opsOfficerSelect"></select>
+      <button id="rosterBtn" class="secondary">Manage Roster</button>
+    </div>
+    <div class="row">
+      <button id="startShiftBtn">Start Shift</button>
+      <button id="endShiftBtn" class="warn">End Shift (100% returns required)</button>
+      <button id="endShiftOverrideBtn" class="secondary">Supervisor End Shift Override</button>
+      <button id="unlockBtn" class="secondary">Supervisor Override</button>
+    </div>
+    <p id="shiftStatus" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>Equipment Types & Registry</h2>
+    <div class="row">
+      <label>Type:</label>
+      <select id="eqTypeSelect"></select>
+      <input id="eqTypeNew" placeholder="Add new type (optional)" />
+      <button id="addTypeBtn" class="secondary">Add Type</button>
+    </div>
+    <div class="row">
+      <input id="eqName" placeholder="Equipment Name (e.g., Motorola Talkie)" />
+      <input id="eqCode" placeholder="Unique Code (e.g., T1001)" />
+      <input id="eqRemarks" placeholder="Remarks (optional)" />
+      <label><input type="checkbox" id="eqDamaged"> Damaged</label>
+      <button id="addEqBtn">Add Equipment</button>
+    </div>
+    <details>
+      <summary>Bulk Add Equipment (one code per line)</summary>
+      <div class="row">
+        <textarea id="bulkCodes" rows="4" placeholder="T1001
+T1002
+..."></textarea>
+      </div>
+      <div class="row">
+        <input id="bulkName" placeholder="Equipment Name for all (optional)" />
+        <input id="bulkRemarks" placeholder="Remarks for all (optional)" />
+        <label><input type="checkbox" id="bulkDamaged"> Damaged</label>
+        <button id="bulkAddBtn" class="secondary">Bulk Add</button>
+      </div>
+    </details>
+    <div class="row">
+      <input id="searchEq" placeholder="Search code/type/name..." />
+      <button id="clearSearchBtn" class="secondary">Clear</button>
+    </div>
+    <table id="eqTable">
+      <thead>
+        <tr>
+          <th>Type</th><th>Name</th><th>Code</th><th>Status</th><th>Damage</th><th>Remarks</th><th>Assigned To</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Issue / Return</h2>
+    <div class="row">
+      <label>Member:</label>
+      <select id="issueMember"></select>
+    </div>
+    <div class="row">
+      <label>Type:</label>
+      <select id="issueType"></select>
+      <label>Code:</label>
+      <select id="issueCodeSelect"></select>
+    </div>
+    <div class="row">
+      <input id="issueRemarks" placeholder="Remarks (optional)" />
+      <label><input type="checkbox" id="issueDamaged"> Damaged</label>
+    </div>
+    <div class="row">
+      <button id="issueBtn">Issue</button>
+      <button id="returnBtn" class="good">Return</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Maintenance & Incidents</h2>
+    <div class="row">
+      <input id="maintCode" placeholder="Equipment Code" />
+      <select id="maintType">
+        <option value="Needs Service">Needs Service</option>
+        <option value="Damaged">Damaged</option>
+        <option value="Repair Complete">Repair Complete</option>
+        <option value="Oil Change Due">Oil Change Due</option>
+      </select>
+    </div>
+    <div class="row">
+      <input id="maintNotes" placeholder="Notes (e.g., broken antenna, due mileage, etc.)" />
+      <button id="addMaintBtn" class="secondary">Add Log</button>
+    </div>
+    <table id="maintTable">
+      <thead>
+        <tr>
+          <th>Time</th><th>Code</th><th>Type</th><th>Notes</th><th>By</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Logs (Audit Trail)</h2>
+    <table id="logTable">
+      <thead>
+        <tr>
+          <th>Time</th><th>Action</th><th>Equip Name</th><th>Code</th><th>Issued To</th><th>Damage</th><th>Remarks</th><th>By (OPS)</th><th>Squad</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Data</h2>
+    <div class="row">
+      <button id="exportBtn">Export JSON</button>
+      <input type="file" id="importFile" accept="application/json" />
+      <button id="clearAllBtn" class="warn">Reset All (This Device)</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Report</h2>
+    <div class="row">
+      <button id="printBtn" class="good">Print / Save PDF</button>
+      <button id="emailBtn">Email Summary</button>
+    </div>
+    <div id="reportArea" class="report"></div>
+  </section>
+
+  <!-- Modals -->
+  <dialog id="squadsModal">
+    <h3>Manage Squads</h3>
+    <div class="row">
+      <input id="newSquadName" placeholder="e.g., Squad D" />
+      <button id="addSquadBtn">Add Squad</button>
+    </div>
+    <ul id="squadList"></ul>
+    <div class="row right">
+      <button id="closeSquadsBtn" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="rosterModal">
+    <h3>Manage Roster (by Squad)</h3>
+    <div class="row">
+      <select id="rosterSquadSelect"></select>
+    </div>
+    <div class="row">
+      <input id="memberName" placeholder="Name" />
+      <input id="memberSN" placeholder="Service No (4 digits)" />
+      <select id="memberRole">
+        <option>Department Head</option>
+        <option>Shift IC</option>
+        <option>TL</option>
+        <option>Field Officer</option>
+        <option>OPS</option>
+        <option>Squad IC</option>
+        <option>OPS (Team 1)</option>
+        <option>OPS (Team 2)</option>
+        <option>TL (Team 1)</option>
+        <option>TL (Team 2)</option>
+        <option>Field Officer (Team 1)</option>
+        <option>Field Officer (Team 2)</option>
+      </select>
+      <button id="addMemberBtn">Add Member</button>
+    </div>
+    <table id="rosterTable">
+      <thead>
+        <tr><th>SN</th><th>Name</th><th>Role</th><th>Actions</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="row right">
+      <button id="closeRosterBtn" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="unlockModal">
+    <h3>Supervisor Override</h3>
+    <p class="muted small">Enter Supervisor/Owner PIN to unlock OPS editing or end shift override.</p>
+    <div class="row">
+      <input id="pinInput" type="password" placeholder="PIN" />
+      <button id="pinSubmitBtn">Unlock</button>
+    </div>
+    <div class="row">
+      <details>
+        <summary>Set/Change PIN</summary>
+        <div class="row">
+          <input id="pinNew1" type="password" placeholder="New PIN" />
+          <input id="pinNew2" type="password" placeholder="Confirm PIN" />
+          <button id="pinSetBtn" class="secondary">Save PIN</button>
+        </div>
+      </details>
+    </div>
+    <div class="row right">
+      <button id="closeUnlockBtn" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="itemEditorModal">
+    <h3>Edit Item</h3>
+    <p id="editCode" class="muted small"></p>
+    <div class="row">
+      <input id="editName" placeholder="Name" />
+      <label><input type="checkbox" id="editDamaged"> Damaged</label>
+    </div>
+    <div class="row">
+      <input id="editRemarks" placeholder="Remarks" />
+    </div>
+    <div class="row" id="bikeFields" style="display:none">
+      <input id="editMileage" placeholder="Current Mileage (km)" />
+      <input id="editLastOilMileage" placeholder="Last Oil Change @ (km)" />
+      <input id="editOilInterval" placeholder="Oil Change Interval (km)" />
+      <input id="editLastOilDate" type="date" />
+    </div>
+    <div class="row">
+      <label>Photo: <input type="file" id="editPhoto" accept="image/*" /></label>
+    </div>
+    <div class="row right">
+      <button id="saveItemBtn">Save</button>
+      <button id="closeItemBtn" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="settingsModal">
+    <h3>Settings</h3>
+    <div class="row">
+      <label>Primary Color:
+        <input type="color" id="primaryColor" />
+      </label>
+      <label>Logo:
+        <input type="file" id="logoInput" accept="image/*" />
+      </label>
+    </div>
+    <div class="row">
+      <label>Daily Reminder Time:
+        <input type="time" id="reminderTime" />
+      </label>
+      <button id="testReminderBtn" class="secondary">Test Reminder</button>
+    </div>
+    <div class="row">
+      <textarea id="shiftNote" rows="3" placeholder="Shift Note (shown to every new shift until cleared)"></textarea>
+    </div>
+    <div class="row right">
+      <button id="saveSettingsBtn">Save Settings</button>
+      <button id="closeSettingsBtn" class="secondary">Close</button>
+    </div>
+  </dialog>
+
+</main>
+
+<footer>
+  <p class="muted small">PWA offline-enabled • Data stored locally. Export JSON to share/backup.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
